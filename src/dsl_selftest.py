@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from dsl_findings import gate_findings, validate_findings_report
-from dsl_layers import layer_contract_cases
+from dsl_layers import layer_cli_cases, layer_contract_cases
 from dsl_manifest import (
     check_changed_paths,
     discover_manifests,
@@ -471,6 +471,7 @@ def self_test() -> int:
                 )
 
     layer_contract_cases(Path(__file__).resolve().parents[1], failures)
+    layer_cli_cases(Path(__file__).resolve().parents[1], failures)
 
     if failures:
         for failure in failures:

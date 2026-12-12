@@ -1,0 +1,84 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-030",
+  "summary": "Expose the layer contract as a dsl_check subcommand",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-030/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "src/dsl_check.py",
+    "src/dsl_layers.py",
+    "src/dsl_selftest.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "0f3224f9dd2843ced2afe5a641af3c01687da7ac",
+    "targetBranch": "main",
+    "outcome": "The layer contract is reachable from the CLI as `dsl_check layers`, and the self-test executes that command so the operator path is proven, not assumed.",
+    "nonGoals": [
+      "Change any rule, fixture or layer in the registry",
+      "Touch the CI workflow, which the infrastructure workstream owns"
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 5,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 1
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Reuse the existing report renderer: the subcommand only resolves the root, calls check_layers and returns its status.",
+      "components": [
+        {
+          "name": "dsl-check-cli",
+          "paths": [
+            "src/dsl_check.py"
+          ]
+        },
+        {
+          "name": "layer-contract",
+          "paths": [
+            "src/dsl_layers.py",
+            "src/dsl_selftest.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add the dsl_check layers subcommand and the layer_cli_cases self-test helper."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the subcommand, the CLI self-test case and the parser entry; no other module calls them."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 src/dsl_check.py layers",
+          "python3 src/dsl_check.py self-test"
+        ],
+        "evidence": "DSL-PASS from the CLI and SELFTEST PASS from the suite."
+      }
+    ]
+  }
+}

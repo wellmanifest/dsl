@@ -21,6 +21,8 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
+import sys
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -361,6 +363,36 @@ def check_layers(root: Path) -> Report:
         return report
     report.extend(run_rule_fixtures(root, registry))
     return report
+
+
+def layer_cli_cases(root: Path, failures: list[str]) -> None:
+    """The CLI path is what CI runs, so it must be exercised, not assumed."""
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(root / "src" / "dsl_check.py"),
+            "layers",
+            "--root",
+            str(root),
+            "--format",
+            "json",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if completed.returncode != 0:
+        failures.append(
+            f"dsl_check layers exited {completed.returncode}: {completed.stdout[-200:]}"
+        )
+        return
+    try:
+        payload = json.loads(completed.stdout)
+    except ValueError:
+        failures.append("dsl_check layers did not emit JSON")
+        return
+    if payload.get("status") != "passed":
+        failures.append(f"dsl_check layers reported {payload.get('status')!r}")
 
 
 def layer_contract_cases(root: Path, failures: list[str]) -> None:
