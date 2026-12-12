@@ -1,0 +1,73 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-032",
+  "summary": "Run the layer audit in CI so the contract gates every pull request",
+  "workstream": "infrastructure",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-032/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".github/workflows/ci.yml"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "e40317afa8ffe1e94ec4b5260a609f2766d8408d",
+    "targetBranch": "main",
+    "outcome": "The layer contract and its code audit run as their own CI step on the host and in the networkless container, gating every pull request through the existing required test check.",
+    "nonGoals": [
+      "Add or rename a workflow job",
+      "Enable the code audit before its dependent ticket merges"
+    ],
+    "complexity": "XS",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Reuse the existing test job: one step runs the command, the container run repeats it, and no job name changes.",
+      "components": [
+        {
+          "name": "ci-workflow",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Remove the two steps; the contract stays covered indirectly by self-test."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 src/dsl_check.py layers",
+          "python3 -c import yaml; yaml.safe_load(open('.github/workflows/ci.yml'))"
+        ],
+        "evidence": "DSL-PASS locally and a workflow that still parses with the same two jobs."
+      }
+    ]
+  }
+}
