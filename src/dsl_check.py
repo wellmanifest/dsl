@@ -16,7 +16,7 @@ from dsl_findings import (
     validate_findings_report,
     validate_normalized_finding,
 )
-from dsl_layers import check_layers
+from dsl_layers import audit_codes, check_layers, load_registry
 from dsl_manifest import (
     ValidatedManifest,
     _run_git_command,
@@ -213,8 +213,30 @@ def command_gate(args: argparse.Namespace) -> int:
 
 def command_layers(args: argparse.Namespace) -> int:
     """Validate the layer contract and execute every rule against its fixtures."""
-    report = check_layers(Path(args.root).resolve())
-    print(report.render(args.format))
+    root = Path(args.root).resolve()
+    report = check_layers(root)
+    if not args.audit:
+        print(report.render(args.format))
+        return 1 if report.failed else 0
+
+    audit = audit_codes(root, load_registry(root))
+    if args.format == "json":
+        payload = json.loads(report.render("json"))
+        payload["audit"] = audit
+        print(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False))
+    else:
+        print(report.render("text"))
+        print(
+            "audit: emitted={} registered={} declaredDebt={} unexpected={} unresolved={} "
+            "unemittedRules={}".format(
+                len(audit["emitted"]),
+                len(audit["registered"]),
+                len(audit["declaredUnregistered"]),
+                len(audit["unexpected"]),
+                len(audit["unresolved"]),
+                len(audit["unemittedRules"]),
+            )
+        )
     return 1 if report.failed else 0
 
 
@@ -360,6 +382,11 @@ def parser() -> argparse.ArgumentParser:
     )
     layers.add_argument("--root", default=".", help="repository root")
     layers.add_argument("--format", choices=["text", "json"], default="text")
+    layers.add_argument(
+        "--audit",
+        action="store_true",
+        help="also compare emitted finding codes with the registered rules",
+    )
     layers.set_defaults(handler=command_layers)
     return result
 
