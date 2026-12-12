@@ -16,6 +16,7 @@ from dsl_findings import (
     validate_findings_report,
     validate_normalized_finding,
 )
+from dsl_layers import check_layers
 from dsl_manifest import (
     ValidatedManifest,
     _run_git_command,
@@ -210,6 +211,13 @@ def command_gate(args: argparse.Namespace) -> int:
     return 1 if report.failed else 0
 
 
+def command_layers(args: argparse.Namespace) -> int:
+    """Validate the layer contract and execute every rule against its fixtures."""
+    report = check_layers(Path(args.root).resolve())
+    print(report.render(args.format))
+    return 1 if report.failed else 0
+
+
 def command_standards(args: argparse.Namespace) -> int:
     root = Path(args.root).resolve()
     report, manifests = load_targets(args.targets or ["."], root)
@@ -345,6 +353,14 @@ def parser() -> argparse.ArgumentParser:
         "self-test", help="run dependency-free validator regression cases"
     )
     check.set_defaults(handler=lambda _args: self_test())
+
+    layers = subparsers.add_parser(
+        "layers",
+        help="validate the layer contract and execute every rule's fixtures",
+    )
+    layers.add_argument("--root", default=".", help="repository root")
+    layers.add_argument("--format", choices=["text", "json"], default="text")
+    layers.set_defaults(handler=command_layers)
     return result
 
 
