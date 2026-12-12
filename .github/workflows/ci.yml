@@ -97,6 +97,10 @@ jobs:
             ruff format --check src/dsl_check.py
             ruff check src/dsl_check.py
             python3 src/dsl_check.py self-test
+            # The layer contract is a gate, not a test detail: a rule whose
+            # fixture stops failing breaks this step, and `test` is already a
+            # required status check on main, so no ruleset change is needed.
+            python3 src/dsl_check.py layers --audit
           fi
           python3 -m py_compile tests/profile_contract_test.py
           ruff format --check tests/profile_contract_test.py
@@ -148,6 +152,8 @@ jobs:
           if [[ -f src/dsl_check.py ]]; then
             docker run --rm --network none wellmanifest-dsl-ci \
               python3 src/dsl_check.py self-test
+            docker run --rm --network none wellmanifest-dsl-ci \
+              python3 src/dsl_check.py layers --audit
           fi
 
   windows-governance:
