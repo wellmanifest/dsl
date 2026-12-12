@@ -13,6 +13,18 @@
       "minItems": 7,
       "maxItems": 7,
       "items": {"$ref": "#/$defs/layer"}
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["declaredUnregistered"],
+      "properties": {
+        "declaredUnregistered": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^DSL-[A-Z]+(-[A-Z]+)?-[0-9]{3}$"}
+        }
+      }
     }
   },
   "$defs": {

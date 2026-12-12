@@ -1,0 +1,94 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-031",
+  "summary": "Audit emitted finding codes against the layer registry",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-031/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "spec/validation-layers.json",
+    "src/dsl_check.py",
+    "src/dsl_layers.py",
+    "src/dsl_codes.py",
+    "src/dsl_layer_selftest.py",
+    "schemas/validation-layers.v1.json",
+    "src/dsl_selftest.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "6ac19f9f1dff49a2a127c731a26e2d0d9c5ef532",
+    "targetBranch": "main",
+    "outcome": "The layer contract audits the codes the code actually emits: a code without a rule fails, and declared debt must match reality exactly.",
+    "nonGoals": [
+      "Register the legacy repository codes as rules",
+      "Change the existing rule semantics"
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxImplementationFiles": 9,
+      "maxAffectedComponents": 3,
+      "maxPublicInterfaceChanges": 2,
+      "maxRuntimeDependencies": 2
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Read the emitted codes from the sources, compare both directions, and let the registry declare known debt that must stay exact.",
+      "components": [
+        {
+          "name": "code-audit",
+          "paths": [
+            "src/dsl_codes.py",
+            "src/dsl_layers.py",
+            "src/dsl_check.py",
+            "schemas/validation-layers.v1.json"
+          ]
+        },
+        {
+          "name": "code-audit-tests",
+          "paths": [
+            "src/dsl_layer_selftest.py",
+            "src/dsl_selftest.py",
+            "spec/validation-layers.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add audit_codes, emitted_codes, registered_codes and the dsl_check layers --audit flag."
+      ],
+      "dataChanges": [
+        "Add registry.audit.declaredUnregistered: the known-debt list the audit enforces."
+      ],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the audit module, its self-test cases and the --audit flag; the registry keeps its rules."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 src/dsl_check.py layers --audit",
+          "python3 src/dsl_check.py self-test"
+        ],
+        "evidence": "DSL-PASS plus the audit line, and SELFTEST PASS."
+      }
+    ]
+  }
+}

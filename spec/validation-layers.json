@@ -13,8 +13,12 @@
           "remediation": "Save the document as UTF-8 without a byte-order mark and strip raw control characters",
           "checker": "text_plain",
           "fixtures": {
-            "accept": {"subject": "DOCUMENT EXAMPLE\nVERSION 1\n"},
-            "reject": {"subject": "DOCUMENT\u0000EXAMPLE\n"}
+            "accept": {
+              "subject": "DOCUMENT EXAMPLE\nVERSION 1\n"
+            },
+            "reject": {
+              "subject": "DOCUMENT\u0000EXAMPLE\n"
+            }
           }
         }
       ]
@@ -31,8 +35,12 @@
           "remediation": "Rename the identifier to the DSL-<AREA>-<NNN> pattern before the document is published",
           "checker": "code_shape",
           "fixtures": {
-            "accept": {"subject": "DSL-TOKEN-001"},
-            "reject": {"subject": "dsl-token-001"}
+            "accept": {
+              "subject": "DSL-TOKEN-001"
+            },
+            "reject": {
+              "subject": "dsl-token-001"
+            }
           }
         }
       ]
@@ -49,8 +57,19 @@
           "remediation": "Remove the undeclared field or declare it in the contract and its schema in the same change",
           "checker": "closed_fields",
           "fixtures": {
-            "accept": {"schema": "wellmanifest.dsl/validation-subject/v1", "subject": {"id": "example"}},
-            "reject": {"schema": "wellmanifest.dsl/validation-subject/v1", "subject": {"id": "example"}, "extra": true}
+            "accept": {
+              "schema": "wellmanifest.dsl/validation-subject/v1",
+              "subject": {
+                "id": "example"
+              }
+            },
+            "reject": {
+              "schema": "wellmanifest.dsl/validation-subject/v1",
+              "subject": {
+                "id": "example"
+              },
+              "extra": true
+            }
           }
         }
       ]
@@ -67,8 +86,16 @@
           "remediation": "Add the missing artifact or correct the reference, then rerun the deterministic check",
           "checker": "reference",
           "fixtures": {
-            "accept": {"subject": {"reference": "schemas/validation-layers.v1.json"}},
-            "reject": {"subject": {"reference": "schemas/validation-layers.absent.json"}}
+            "accept": {
+              "subject": {
+                "reference": "schemas/validation-layers.v1.json"
+              }
+            },
+            "reject": {
+              "subject": {
+                "reference": "schemas/validation-layers.absent.json"
+              }
+            }
           }
         }
       ]
@@ -85,15 +112,48 @@
           "remediation": "Break the cycle or introduce an explicit ordering step that removes the mutual dependency",
           "checker": "acyclic",
           "fixtures": {
-            "accept": {"subject": {"start": "allocate", "nodes": [
-              {"id": "allocate", "depends_on": []},
-              {"id": "validate", "depends_on": ["allocate"]},
-              {"id": "release", "depends_on": ["validate"]}
-            ]}},
-            "reject": {"subject": {"start": "allocate", "nodes": [
-              {"id": "allocate", "depends_on": ["release"]},
-              {"id": "release", "depends_on": ["allocate"]}
-            ]}}
+            "accept": {
+              "subject": {
+                "start": "allocate",
+                "nodes": [
+                  {
+                    "id": "allocate",
+                    "depends_on": []
+                  },
+                  {
+                    "id": "validate",
+                    "depends_on": [
+                      "allocate"
+                    ]
+                  },
+                  {
+                    "id": "release",
+                    "depends_on": [
+                      "validate"
+                    ]
+                  }
+                ]
+              }
+            },
+            "reject": {
+              "subject": {
+                "start": "allocate",
+                "nodes": [
+                  {
+                    "id": "allocate",
+                    "depends_on": [
+                      "release"
+                    ]
+                  },
+                  {
+                    "id": "release",
+                    "depends_on": [
+                      "allocate"
+                    ]
+                  }
+                ]
+              }
+            }
           }
         },
         {
@@ -103,15 +163,44 @@
           "remediation": "Connect the orphaned node to its real predecessor or delete it from the plan",
           "checker": "reachable",
           "fixtures": {
-            "accept": {"subject": {"start": "allocate", "nodes": [
-              {"id": "allocate", "depends_on": []},
-              {"id": "validate", "depends_on": ["allocate"]}
-            ]}},
-            "reject": {"subject": {"start": "allocate", "nodes": [
-              {"id": "allocate", "depends_on": []},
-              {"id": "validate", "depends_on": ["allocate"]},
-              {"id": "orphan", "depends_on": []}
-            ]}}
+            "accept": {
+              "subject": {
+                "start": "allocate",
+                "nodes": [
+                  {
+                    "id": "allocate",
+                    "depends_on": []
+                  },
+                  {
+                    "id": "validate",
+                    "depends_on": [
+                      "allocate"
+                    ]
+                  }
+                ]
+              }
+            },
+            "reject": {
+              "subject": {
+                "start": "allocate",
+                "nodes": [
+                  {
+                    "id": "allocate",
+                    "depends_on": []
+                  },
+                  {
+                    "id": "validate",
+                    "depends_on": [
+                      "allocate"
+                    ]
+                  },
+                  {
+                    "id": "orphan",
+                    "depends_on": []
+                  }
+                ]
+              }
+            }
           }
         }
       ]
@@ -128,8 +217,90 @@
           "remediation": "Add a rule with fixtures to the empty layer or remove the layer from the contract",
           "checker": "layer_coverage",
           "fixtures": {
-            "accept": {"subject": {"layers": {"L0": ["r"], "L1": ["r"], "L2": ["r"], "L3": ["r"], "L4": ["r"], "L5": ["r"], "L6": ["r"]}}},
-            "reject": {"subject": {"layers": {"L0": ["r"], "L1": ["r"], "L2": ["r"], "L3": ["r"], "L4": [], "L5": ["r"], "L6": ["r"]}}}
+            "accept": {
+              "subject": {
+                "layers": {
+                  "L0": [
+                    "r"
+                  ],
+                  "L1": [
+                    "r"
+                  ],
+                  "L2": [
+                    "r"
+                  ],
+                  "L3": [
+                    "r"
+                  ],
+                  "L4": [
+                    "r"
+                  ],
+                  "L5": [
+                    "r"
+                  ],
+                  "L6": [
+                    "r"
+                  ]
+                }
+              }
+            },
+            "reject": {
+              "subject": {
+                "layers": {
+                  "L0": [
+                    "r"
+                  ],
+                  "L1": [
+                    "r"
+                  ],
+                  "L2": [
+                    "r"
+                  ],
+                  "L3": [
+                    "r"
+                  ],
+                  "L4": [],
+                  "L5": [
+                    "r"
+                  ],
+                  "L6": [
+                    "r"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "DSL-COVERAGE-002",
+          "severity": "error",
+          "proves": "every code the layer module emits has a rule, or is declared as known debt",
+          "remediation": "Register the emitted code as a rule or add it to audit.declaredUnregistered with a reason",
+          "checker": "code_coverage",
+          "fixtures": {
+            "accept": {
+              "subject": {
+                "emitted": [
+                  "DSL-AUTH-001",
+                  "DSL-TEXT-001"
+                ],
+                "registered": [
+                  "DSL-AUTH-001",
+                  "DSL-TEXT-001"
+                ]
+              }
+            },
+            "reject": {
+              "subject": {
+                "emitted": [
+                  "DSL-AUTH-001",
+                  "DSL-GHOST-001"
+                ],
+                "registered": [
+                  "DSL-AUTH-001"
+                ]
+              }
+            }
           }
         }
       ]
@@ -146,11 +317,27 @@
           "remediation": "Remove the authority claim and route the effect through an independently governed POA process",
           "checker": "no_authority",
           "fixtures": {
-            "accept": {"subject": {"grantsAuthority": false}},
-            "reject": {"subject": {"grantsAuthority": true}}
+            "accept": {
+              "subject": {
+                "grantsAuthority": false
+              }
+            },
+            "reject": {
+              "subject": {
+                "grantsAuthority": true
+              }
+            }
           }
         }
       ]
     }
-  ]
+  ],
+  "audit": {
+    "declaredUnregistered": [
+      "DSL-FIXTURE-001",
+      "DSL-REF-002",
+      "DSL-SCHEMA-001",
+      "DSL-TOKEN-002"
+    ]
+  }
 }

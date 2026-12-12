@@ -21,12 +21,14 @@ from __future__ import annotations
 
 import json
 import re
-import subprocess
-import sys
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from dsl_codes import (
+    audit_codes,
+    check_code_coverage,
+)
 from dsl_primitives import Report, safe_relative
 
 LAYERS: tuple[str, ...] = ("L0", "L1", "L2", "L3", "L4", "L5", "L6")
@@ -61,6 +63,17 @@ def _registry_path(root: Path) -> Path:
 
 def _subject(fixture: Any) -> Any:
     return fixture.get("subject") if isinstance(fixture, dict) else None
+
+
+def load_registry(root: Path) -> dict[str, Any]:
+    """Read the registry through the same guarded path the checks use."""
+    try:
+        registry = json.loads(_registry_path(root).read_text(encoding="utf-8"))
+    except (UnicodeDecodeError, ValueError) as error:
+        raise LayerContractError(f"registry is not valid JSON: {error}") from error
+    if not isinstance(registry, dict):
+        raise LayerContractError("registry must be a JSON object")
+    return registry
 
 
 # --------------------------------------------------------------------------- #
@@ -192,22 +205,8 @@ CHECKS: dict[str, Callable[[Path, Any], list[str]]] = {
     "reachable": check_reachable,
     "layer_coverage": check_layer_coverage,
     "no_authority": check_no_authority,
+    "code_coverage": check_code_coverage,
 }
-
-
-# --------------------------------------------------------------------------- #
-# Registry validation: shape (L2), identity (L1), references (L3), coverage (L5)
-# --------------------------------------------------------------------------- #
-
-
-def load_registry(root: Path) -> dict[str, Any]:
-    try:
-        registry = json.loads(_registry_path(root).read_text(encoding="utf-8"))
-    except (UnicodeDecodeError, ValueError) as error:
-        raise LayerContractError(f"registry is not valid JSON: {error}") from error
-    if not isinstance(registry, dict):
-        raise LayerContractError("registry must be a JSON object")
-    return registry
 
 
 def _validate_rule(rule: Any, seen_codes: set[str]) -> Report:
@@ -269,9 +268,11 @@ def validate_registry(root: Path, registry: dict[str, Any]) -> Report:
     """Validate the registry as a governed document, not as a bag of rules."""
     report = Report()
     path = REGISTRY_RELATIVE
-    if set(registry) != {"schema", "layers"}:
+    if set(registry) - {"schema", "layers", "audit"}:
         report.error(
-            "DSL-FIELDS-001", "registry declares only 'schema' and 'layers'", path
+            "DSL-FIELDS-001",
+            "registry declares only 'schema', 'layers' and optional 'audit'",
+            path,
         )
         return report
     if registry.get("schema") != REGISTRY_SCHEMA:
@@ -314,6 +315,29 @@ def validate_registry(root: Path, registry: dict[str, Any]) -> Report:
             continue
         for rule in rules:
             report.extend(_validate_rule(rule, seen_codes))
+
+    audit = registry.get("audit")
+    if audit is not None:
+        if not isinstance(audit, dict) or set(audit) != {"declaredUnregistered"}:
+            report.error(
+                "DSL-FIELDS-001",
+                "audit declares only 'declaredUnregistered'",
+                path,
+            )
+        else:
+            declared = audit.get("declaredUnregistered")
+            if not isinstance(declared, list) or not all(
+                isinstance(code, str) and CODE_PATTERN.match(code) for code in declared
+            ):
+                report.error(
+                    "DSL-SCHEMA-001",
+                    "audit.declaredUnregistered must list codes that match the pattern",
+                    path,
+                )
+            elif len(set(declared)) != len(declared):
+                report.error(
+                    "DSL-TOKEN-002", "audit.declaredUnregistered repeats a code", path
+                )
     return report
 
 
@@ -362,87 +386,28 @@ def check_layers(root: Path) -> Report:
     if report.failed:
         return report
     report.extend(run_rule_fixtures(root, registry))
+    report.extend(run_code_audit(root, registry))
     return report
 
 
-def layer_cli_cases(root: Path, failures: list[str]) -> None:
-    """The CLI path is what CI runs, so it must be exercised, not assumed."""
-    completed = subprocess.run(
-        [
-            sys.executable,
-            str(root / "src" / "dsl_check.py"),
-            "layers",
-            "--root",
-            str(root),
-            "--format",
-            "json",
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if completed.returncode != 0:
-        failures.append(
-            f"dsl_check layers exited {completed.returncode}: {completed.stdout[-200:]}"
-        )
-        return
+def run_code_audit(root: Path, registry: dict[str, Any]) -> Report:
+    """Emitted codes must be registered, or declared as known debt, not unknown."""
+    report = Report()
     try:
-        payload = json.loads(completed.stdout)
-    except ValueError:
-        failures.append("dsl_check layers did not emit JSON")
-        return
-    if payload.get("status") != "passed":
-        failures.append(f"dsl_check layers reported {payload.get('status')!r}")
-
-
-def layer_contract_cases(root: Path, failures: list[str]) -> None:
-    """Self-test cases for the layer contract itself: it must fail closed."""
-    current = check_layers(root)
-    if current.failed:
-        codes = sorted({item.code for item in current.findings})
-        failures.append(
-            f"the committed validation-layer registry fails its own rules: {codes}"
+        audit = audit_codes(root, registry)
+    except OSError as error:
+        report.error(
+            "DSL-COVERAGE-002", f"code audit could not read the sources: {error}"
         )
-        return
-
-    registry = load_registry(root)
-
-    emptied = json.loads(json.dumps(registry))
-    emptied["layers"][4]["rules"] = []
-    if not validate_registry(root, emptied).has_code("DSL-COVERAGE-001"):
-        failures.append("a layer without rules was accepted")
-
-    reused = json.loads(json.dumps(registry))
-    reused["layers"][0]["rules"][0]["fixtures"] = {
-        "accept": {"subject": "ok"},
-        "reject": {"subject": "ok"},
-    }
-    if not validate_registry(root, reused).has_code("DSL-REF-002"):
-        failures.append("a rule reusing one fixture for both cases was accepted")
-
-    silent = json.loads(json.dumps(registry))
-    silent["layers"][0]["rules"][0]["fixtures"]["reject"] = {"subject": "ok"}
-    if not run_rule_fixtures(root, silent).has_code("DSL-FIXTURE-001"):
-        failures.append("a reject fixture that does not fire was accepted")
-
-    unknown = json.loads(json.dumps(registry))
-    unknown["layers"][0]["rules"][0]["checker"] = "no_such_checker"
-    if not validate_registry(root, unknown).has_code("DSL-SCHEMA-001"):
-        failures.append("a rule with an unknown checker was accepted")
-
-    extended = json.loads(json.dumps(registry))
-    extended["layers"][0]["rules"][0]["terms"] = "extra"
-    if not validate_registry(root, extended).has_code("DSL-FIELDS-001"):
-        failures.append("a rule with an undeclared field was accepted")
-
-    reordered = json.loads(json.dumps(registry))
-    reordered["layers"] = list(reversed(reordered["layers"]))
-    if not validate_registry(root, reordered).has_code("DSL-COVERAGE-001"):
-        failures.append("a registry declaring layers out of order was accepted")
-
-    duplicated = json.loads(json.dumps(registry))
-    duplicated["layers"][1]["rules"][0]["id"] = duplicated["layers"][0]["rules"][0][
-        "id"
-    ]
-    if not validate_registry(root, duplicated).has_code("DSL-TOKEN-002"):
-        failures.append("a duplicated rule code was accepted")
+        return report
+    if audit["unexpected"]:
+        report.error(
+            "DSL-COVERAGE-002",
+            f"codes emitted by the layer module without a rule: {audit['unexpected']}",
+        )
+    if audit["unresolved"]:
+        report.error(
+            "DSL-COVERAGE-002",
+            f"declared debt no longer matches reality: {audit['unresolved']}",
+        )
+    return report
