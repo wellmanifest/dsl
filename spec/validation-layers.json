@@ -1,0 +1,156 @@
+{
+  "schema": "wellmanifest.dsl/validation-layers/v1",
+  "layers": [
+    {
+      "id": "L0",
+      "order": 0,
+      "proves": "the text is plain UTF-8 without a byte-order mark or raw control characters",
+      "rules": [
+        {
+          "id": "DSL-TEXT-001",
+          "severity": "error",
+          "proves": "a governed document is plain text, so no parser can disagree about its first character",
+          "remediation": "Save the document as UTF-8 without a byte-order mark and strip raw control characters",
+          "checker": "text_plain",
+          "fixtures": {
+            "accept": {"subject": "DOCUMENT EXAMPLE\nVERSION 1\n"},
+            "reject": {"subject": "DOCUMENT\u0000EXAMPLE\n"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "L1",
+      "order": 1,
+      "proves": "every identifier matches the one closed pattern the standard declares",
+      "rules": [
+        {
+          "id": "DSL-TOKEN-001",
+          "severity": "error",
+          "proves": "a finding code is machine-sortable and cannot drift into prose or a free-form label",
+          "remediation": "Rename the identifier to the DSL-<AREA>-<NNN> pattern before the document is published",
+          "checker": "code_shape",
+          "fixtures": {
+            "accept": {"subject": "DSL-TOKEN-001"},
+            "reject": {"subject": "dsl-token-001"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "L2",
+      "order": 2,
+      "proves": "a governed document declares exactly its closed field set and nothing else",
+      "rules": [
+        {
+          "id": "DSL-FIELDS-001",
+          "severity": "error",
+          "proves": "an unknown key cannot smuggle an unvalidated meaning into a closed contract",
+          "remediation": "Remove the undeclared field or declare it in the contract and its schema in the same change",
+          "checker": "closed_fields",
+          "fixtures": {
+            "accept": {"schema": "wellmanifest.dsl/validation-subject/v1", "subject": {"id": "example"}},
+            "reject": {"schema": "wellmanifest.dsl/validation-subject/v1", "subject": {"id": "example"}, "extra": true}
+          }
+        }
+      ]
+    },
+    {
+      "id": "L3",
+      "order": 3,
+      "proves": "every reference resolves to a real artifact inside the repository boundary",
+      "rules": [
+        {
+          "id": "DSL-REF-001",
+          "severity": "error",
+          "proves": "no governed document points at a path the repository does not contain",
+          "remediation": "Add the missing artifact or correct the reference, then rerun the deterministic check",
+          "checker": "reference",
+          "fixtures": {
+            "accept": {"subject": {"reference": "schemas/validation-layers.v1.json"}},
+            "reject": {"subject": {"reference": "schemas/validation-layers.absent.json"}}
+          }
+        }
+      ]
+    },
+    {
+      "id": "L4",
+      "order": 4,
+      "proves": "the declared structure is a reachable, acyclic graph rather than a bag of entries",
+      "rules": [
+        {
+          "id": "DSL-GRAPH-001",
+          "severity": "error",
+          "proves": "the dependency graph contains no cycle, so the plan can be ordered into a finite sequence",
+          "remediation": "Break the cycle or introduce an explicit ordering step that removes the mutual dependency",
+          "checker": "acyclic",
+          "fixtures": {
+            "accept": {"subject": {"start": "allocate", "nodes": [
+              {"id": "allocate", "depends_on": []},
+              {"id": "validate", "depends_on": ["allocate"]},
+              {"id": "release", "depends_on": ["validate"]}
+            ]}},
+            "reject": {"subject": {"start": "allocate", "nodes": [
+              {"id": "allocate", "depends_on": ["release"]},
+              {"id": "release", "depends_on": ["allocate"]}
+            ]}}
+          }
+        },
+        {
+          "id": "DSL-GRAPH-002",
+          "severity": "error",
+          "proves": "every declared node is reachable from the start, so no step sits in the plan unread",
+          "remediation": "Connect the orphaned node to its real predecessor or delete it from the plan",
+          "checker": "reachable",
+          "fixtures": {
+            "accept": {"subject": {"start": "allocate", "nodes": [
+              {"id": "allocate", "depends_on": []},
+              {"id": "validate", "depends_on": ["allocate"]}
+            ]}},
+            "reject": {"subject": {"start": "allocate", "nodes": [
+              {"id": "allocate", "depends_on": []},
+              {"id": "validate", "depends_on": ["allocate"]},
+              {"id": "orphan", "depends_on": []}
+            ]}}
+          }
+        }
+      ]
+    },
+    {
+      "id": "L5",
+      "order": 5,
+      "proves": "the contract covers its own declared layers, so no layer is silently unenforced",
+      "rules": [
+        {
+          "id": "DSL-COVERAGE-001",
+          "severity": "error",
+          "proves": "every declared layer carries at least one executable rule instead of prose only",
+          "remediation": "Add a rule with fixtures to the empty layer or remove the layer from the contract",
+          "checker": "layer_coverage",
+          "fixtures": {
+            "accept": {"subject": {"layers": {"L0": ["r"], "L1": ["r"], "L2": ["r"], "L3": ["r"], "L4": ["r"], "L5": ["r"], "L6": ["r"]}}},
+            "reject": {"subject": {"layers": {"L0": ["r"], "L1": ["r"], "L2": ["r"], "L3": ["r"], "L4": [], "L5": ["r"], "L6": ["r"]}}}
+          }
+        }
+      ]
+    },
+    {
+      "id": "L6",
+      "order": 6,
+      "proves": "a validated document never claims authority over an effect",
+      "rules": [
+        {
+          "id": "DSL-AUTH-001",
+          "severity": "error",
+          "proves": "validation stays advisory to execution, so passing a check cannot authorize a side effect",
+          "remediation": "Remove the authority claim and route the effect through an independently governed POA process",
+          "checker": "no_authority",
+          "fixtures": {
+            "accept": {"subject": {"grantsAuthority": false}},
+            "reject": {"subject": {"grantsAuthority": true}}
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-029",
+  "summary": "Add a self-validating validation-layer contract with executable fixtures",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-029/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "schemas/validation-layers.v1.json",
+    "spec/VALIDATION_LAYERS.md",
+    "spec/validation-layers.json",
+    "src/dsl_layers.py",
+    "src/dsl_selftest.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "c807c2eed19c004d28eefe38e36d55a44af616df",
+    "targetBranch": "main",
+    "outcome": "A registry of validation layers whose rules run their own inline fixtures, so a rule that stops detecting breaks the gate instead of disappearing.",
+    "nonGoals": [
+      "Introduce or change a domain grammar",
+      "Authorize any effect",
+      "Touch src/dsl_check.py, which ticket-027 currently owns"
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxImplementationFiles": 9,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "One checker module owns the layer rules, the registry is data validated by a closed schema, and the self-test mutates the registry to prove the contract fails closed.",
+      "components": [
+        {
+          "name": "validation-layers",
+          "paths": [
+            "src/dsl_layers.py",
+            "spec/validation-layers.json",
+            "spec/VALIDATION_LAYERS.md",
+            "schemas/validation-layers.v1.json"
+          ]
+        },
+        {
+          "name": "validation-layers-tests",
+          "paths": [
+            "src/dsl_selftest.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add src/dsl_layers.py: check_layers, validate_registry, run_rule_fixtures, layer_contract_cases."
+      ],
+      "dataChanges": [
+        "Add spec/validation-layers.json: the layer registry with inline fixtures.",
+        "Add schemas/validation-layers.v1.json: the closed schema the registry satisfies."
+      ],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the registry, checker, fixtures and the self-test call together; no other module imports them yet."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 src/dsl_check.py self-test"
+        ],
+        "evidence": "SELFTEST PASS line names the validation-layer cases."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "python3 -c from dsl_layers import check_layers"
+        ],
+        "evidence": "check_layers returns no error for the committed registry."
+      }
+    ]
+  }
+}
