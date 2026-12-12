@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wellmanifest.dev/schemas/dsl/validation-layers.v1.json",
+  "title": "Validation layer registry v1",
+  "description": "Closed contract for the rules a DSL uses to reject wrong documents. A registry describes data; running it never grants authority over an effect.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "layers"],
+  "properties": {
+    "schema": {"const": "wellmanifest.dsl/validation-layers/v1"},
+    "layers": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {"$ref": "#/$defs/layer"}
+    }
+  },
+  "$defs": {
+    "layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "order", "proves", "rules"],
+      "properties": {
+        "id": {"enum": ["L0", "L1", "L2", "L3", "L4", "L5", "L6"]},
+        "order": {"type": "integer", "minimum": 0, "maximum": 6},
+        "proves": {"type": "string", "minLength": 12},
+        "rules": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/rule"}}
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "severity", "proves", "remediation", "checker", "fixtures"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^DSL-[A-Z]+(-[A-Z]+)?-[0-9]{3}$"},
+        "severity": {"enum": ["error", "warning"]},
+        "proves": {"type": "string", "minLength": 12},
+        "remediation": {"type": "string", "minLength": 12},
+        "checker": {"type": "string", "minLength": 1},
+        "fixtures": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["accept", "reject"],
+          "properties": {
+            "accept": {"type": "object", "minProperties": 1},
+            "reject": {"type": "object", "minProperties": 1}
+          }
+        }
+      }
+    }
+  }
+}
