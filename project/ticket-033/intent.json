@@ -1,0 +1,73 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-033",
+  "summary": "Document how another DSL adopts the validation-layer contract",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-033/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/VALIDATION_LAYERS_ADOPTION.md"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "9e53b798ab98b0cb036cd6f914f2f3c6be737027",
+    "targetBranch": "main",
+    "outcome": "A DSL owner can adopt the validation-layer contract from one page: which layers to prove, how a rule is written, how the proof is itself proven, and what adoption actually cost us.",
+    "nonGoals": [
+      "Change the contract, its schema or its checkers",
+      "Adopt the contract in another repository from here"
+    ],
+    "complexity": "XS",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "One document that links the normative artefacts and states the adoption order, including the mistakes that cost time here.",
+      "components": [
+        {
+          "name": "adoption-docs",
+          "paths": [
+            "docs/VALIDATION_LAYERS_ADOPTION.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Delete the page; no code or schema references it."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "grep -c DSL-COVERAGE-002 docs/VALIDATION_LAYERS_ADOPTION.md",
+          "python3 src/dsl_check.py layers --audit"
+        ],
+        "evidence": "The page names the codes the contract really emits, and the contract still passes."
+      }
+    ]
+  }
+}
