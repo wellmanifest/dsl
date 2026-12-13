@@ -21,7 +21,7 @@
         "declaredUnregistered": {
           "type": "array",
           "uniqueItems": true,
-          "items": {"type": "string", "pattern": "^DSL-[A-Z]+(-[A-Z]+)?-[0-9]{3}$"}
+          "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*-[A-Z]+(-[A-Z]+)?-[0-9]{3}$"}
         },
         "missingLayers": {
           "type": "object",
@@ -51,8 +51,8 @@
       "additionalProperties": false,
       "required": ["id", "severity", "proves", "remediation", "checker", "fixtures"],
       "properties": {
-        "id": {"type": "string", "pattern": "^DSL-[A-Z]+(-[A-Z]+)?-[0-9]{3}$"},
-        "severity": {"enum": ["error", "warning"]},
+        "id": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*-[A-Z]+(-[A-Z]+)?-[0-9]{3}$"},
+        "severity": {"enum": ["critical", "error", "warning"]},
         "proves": {"type": "string", "minLength": 12},
         "remediation": {"type": "string", "minLength": 12},
         "checker": {"type": "string", "minLength": 1},

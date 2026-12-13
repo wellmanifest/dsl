@@ -62,12 +62,15 @@ Start with the rule whose absence has already cost you a bug. A rule is six fiel
 
 Three things make it real:
 
-1. **`remediation` must be executable by the reader.** A finding whose fix cannot be
+1. **`id` and `severity` stay yours.** Adopting registries keep their own uppercase
+   finding-code prefix (`CODE-*`, `POLICY-*`, etc.) and may declare
+   `"severity": "critical"` for security-critical rules.
+2. **`remediation` must be executable by the reader.** A finding whose fix cannot be
    performed is a specification defect: it turns the gate into permanent noise, and
    that is how a required check loses its authority.
-2. **`fixtures` are inline data, not paths.** One artefact, one reviewable diff, no
+3. **`fixtures` are inline data, not paths.** One artefact, one reviewable diff, no
    drift when a fixture file is renamed three tickets later.
-3. **`checker` is a pure function** `(root, fixture) -> list[code]`. No network, no
+4. **`checker` is a pure function** `(root, fixture) -> list[code]`. No network, no
    clock, no environment, no iteration over an unsorted collection.
 
 ## 3. Keep the checker boring

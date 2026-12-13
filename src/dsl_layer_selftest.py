@@ -8,6 +8,7 @@ each mutation to be rejected.
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -95,6 +96,43 @@ def layer_contract_cases(root: Path, failures: list[str]) -> None:
     overstated["audit"] = {"declaredUnregistered": ["DSL-TEXT-001"]}
     if not run_code_audit(root, overstated).has_code("DSL-COVERAGE-002"):
         failures.append("a debt entry that no longer exists was accepted")
+
+    critical_rule = json.loads(json.dumps(registry))
+    critical_rule["layers"][0]["rules"][0]["severity"] = "critical"
+    if validate_registry(root, critical_rule).failed:
+        failures.append("a rule with severity='critical' was rejected")
+
+    bogus_severity = json.loads(json.dumps(registry))
+    bogus_severity["layers"][0]["rules"][0]["severity"] = "bogus"
+    if not validate_registry(root, bogus_severity).has_code("DSL-SCHEMA-001"):
+        failures.append("a rule with an invalid severity was accepted")
+
+    schema = json.loads(
+        (root / "schemas" / "validation-layers.v1.json").read_text(encoding="utf-8")
+    )
+    id_pattern = re.compile(schema["$defs"]["rule"]["properties"]["id"]["pattern"])
+    debt_pattern = re.compile(
+        schema["properties"]["audit"]["properties"]["declaredUnregistered"]["items"][
+            "pattern"
+        ]
+    )
+    for sample in (
+        "DSL-TEXT-001",
+        "CODE-SYNTAX-001",
+        "CODE-BOUNDARY-001",
+        "POLICY-REF-001",
+    ):
+        if not id_pattern.fullmatch(sample):
+            failures.append(f"schema rule.id pattern rejected {sample}")
+        if not debt_pattern.fullmatch(sample):
+            failures.append(f"schema declaredUnregistered pattern rejected {sample}")
+    if id_pattern.fullmatch("code-syntax-001") or debt_pattern.fullmatch(
+        "code-syntax-001"
+    ):
+        failures.append("schema pattern accepted a lowercase code")
+    severities = schema["$defs"]["rule"]["properties"]["severity"]["enum"]
+    if not {"critical", "error", "warning"} <= set(severities):
+        failures.append("schema severity enum must allow critical, error, and warning")
 
 
 def layer_cli_cases(root: Path, failures: list[str]) -> None:
