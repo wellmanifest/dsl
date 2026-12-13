@@ -66,6 +66,19 @@ def layer_contract_cases(root: Path, failures: list[str]) -> None:
     if not validate_registry(root, reordered).has_code("DSL-COVERAGE-001"):
         failures.append("a registry declaring layers out of order was accepted")
 
+    partial = json.loads(json.dumps(registry))
+    partial["layers"] = [layer for layer in partial["layers"] if layer["id"] != "L4"]
+    partial.pop("audit", None)
+    if not validate_registry(root, partial).has_code("DSL-COVERAGE-003"):
+        failures.append("a missing layer without a stated reason was accepted")
+
+    explained = json.loads(json.dumps(partial))
+    explained["audit"] = {
+        "missingLayers": {"L4": "this language declares no dependency graph"}
+    }
+    if validate_registry(root, explained).failed:
+        failures.append("a missing layer with a stated reason was rejected")
+
     duplicated = json.loads(json.dumps(registry))
     duplicated["layers"][1]["rules"][0]["id"] = duplicated["layers"][0]["rules"][0][
         "id"

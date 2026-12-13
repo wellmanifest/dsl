@@ -190,6 +190,22 @@ def check_layer_coverage(root: Path, fixture: Any) -> list[str]:
     )
 
 
+def check_missing_layers(root: Path, fixture: Any) -> list[str]:
+    """L5: a layer a language does not declare must carry a stated reason."""
+    subject = _subject(fixture) or {}
+    declared = subject.get("declared")
+    if not isinstance(declared, list) or not all(item in LAYERS for item in declared):
+        return ["DSL-COVERAGE-001"]
+    reasons = subject.get("missingLayers") or {}
+    for layer in LAYERS:
+        if layer in declared:
+            continue
+        reason = reasons.get(layer)
+        if not isinstance(reason, str) or len(reason) < MIN_SENTENCE:
+            return ["DSL-COVERAGE-003"]
+    return []
+
+
 def check_no_authority(root: Path, fixture: Any) -> list[str]:
     """L6: a validated document never claims execution authority."""
     subject = _subject(fixture) or {}
@@ -204,6 +220,7 @@ CHECKS: dict[str, Callable[[Path, Any], list[str]]] = {
     "acyclic": check_acyclic,
     "reachable": check_reachable,
     "layer_coverage": check_layer_coverage,
+    "missing_layers": check_missing_layers,
     "no_authority": check_no_authority,
     "code_coverage": check_code_coverage,
 }
@@ -286,12 +303,28 @@ def validate_registry(root: Path, registry: dict[str, Any]) -> Report:
         return report
 
     declared = [layer.get("id") for layer in layers if isinstance(layer, dict)]
-    if declared != list(LAYERS):
+    if any(layer not in LAYERS for layer in declared):
         report.error(
             "DSL-COVERAGE-001",
-            f"registry must declare every layer exactly once, in order {LAYERS}",
+            f"every declared layer must be one of {LAYERS}",
             path,
         )
+    if len(set(declared)) != len(declared):
+        report.error("DSL-COVERAGE-001", "a layer is declared twice", path)
+    if declared != sorted(declared, key=LAYERS.index):
+        report.error(
+            "DSL-COVERAGE-001",
+            "declared layers must follow the canonical order",
+            path,
+        )
+    for missing in sorted(set(LAYERS) - set(declared), key=LAYERS.index):
+        reason = (registry.get("audit") or {}).get("missingLayers", {}).get(missing)
+        if not isinstance(reason, str) or len(reason) < MIN_SENTENCE:
+            report.error(
+                "DSL-COVERAGE-003",
+                f"layer {missing} is not declared and has no stated reason",
+                path,
+            )
 
     seen_codes: set[str] = set()
     for layer in layers:
@@ -318,25 +351,43 @@ def validate_registry(root: Path, registry: dict[str, Any]) -> Report:
 
     audit = registry.get("audit")
     if audit is not None:
-        if not isinstance(audit, dict) or set(audit) != {"declaredUnregistered"}:
+        if not isinstance(audit, dict) or set(audit) - {
+            "declaredUnregistered",
+            "missingLayers",
+        }:
             report.error(
                 "DSL-FIELDS-001",
-                "audit declares only 'declaredUnregistered'",
+                "audit declares only 'declaredUnregistered' and 'missingLayers'",
                 path,
             )
         else:
             declared = audit.get("declaredUnregistered")
-            if not isinstance(declared, list) or not all(
-                isinstance(code, str) and CODE_PATTERN.match(code) for code in declared
+            if declared is not None and (
+                not isinstance(declared, list)
+                or not all(
+                    isinstance(code, str) and CODE_PATTERN.match(code)
+                    for code in declared
+                )
             ):
                 report.error(
                     "DSL-SCHEMA-001",
                     "audit.declaredUnregistered must list codes that match the pattern",
                     path,
                 )
-            elif len(set(declared)) != len(declared):
+            elif isinstance(declared, list) and len(set(declared)) != len(declared):
                 report.error(
                     "DSL-TOKEN-002", "audit.declaredUnregistered repeats a code", path
+                )
+            missing_layers = audit.get("missingLayers")
+            if missing_layers is not None and (
+                not isinstance(missing_layers, dict)
+                or not set(missing_layers) <= set(LAYERS)
+                or not all(isinstance(value, str) for value in missing_layers.values())
+            ):
+                report.error(
+                    "DSL-SCHEMA-001",
+                    "audit.missingLayers must map undeclared layers to a stated reason",
+                    path,
                 )
     return report
 

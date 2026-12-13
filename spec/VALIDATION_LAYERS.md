@@ -19,9 +19,10 @@ contract names the layers that close that gap, and makes each rule executable.
 | **L5** coverage | every declared layer carries at least one rule | a layer that exists only in prose |
 | **L6** authority | validation never claims authority over an effect | "the check passed, so run it" |
 
-Layers are ordered and every layer must be declared exactly once, in order. A
-missing layer is an error, not an omission: silence about a layer is
-indistinguishable from a decision that the layer does not matter.
+Layers are ordered, declared at most once each, and a language declares only the
+layers it can **prove**. A layer it does not declare must carry a stated reason in
+`audit.missingLayers`, because silence about a layer is indistinguishable from a
+decision that the layer does not matter.
 
 ## A rule is a promise with a proof
 
@@ -62,7 +63,10 @@ The registry is validated as a governed document before any rule runs:
 2. identity pattern and uniqueness of codes (L1);
 3. fixtures that are inline objects and differ from each other, so a rule cannot
    pass by reusing one document for both cases (L3);
-4. every layer present exactly once, in order, each with at least one rule (L5).
+4. declared layers are unique, in canonical order, and each carries at least one
+   rule (L5);
+5. every undeclared layer has a stated reason in `audit.missingLayers`
+   (`DSL-COVERAGE-003`).
 
 Then each rule is **executed** against both fixtures. The result is a report, not a
 log: `DSL-FIXTURE-001` names the rule, the fixture and the codes that fired.
