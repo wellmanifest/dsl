@@ -247,9 +247,11 @@ def _validate_rule(rule: Any, seen_codes: set[str]) -> Report:
     else:
         seen_codes.add(code)
 
-    if rule.get("severity") not in {"error", "warning"}:
+    if rule.get("severity") not in {"critical", "error", "warning"}:
         report.error(
-            "DSL-SCHEMA-001", f"rule {code} severity must be error|warning", path
+            "DSL-SCHEMA-001",
+            f"rule {code} severity must be critical|error|warning",
+            path,
         )
     for field in ("proves", "remediation"):
         value = rule.get(field)

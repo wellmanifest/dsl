@@ -44,7 +44,10 @@ Every rule declares six fields and nothing else:
 ```
 
 * `id` — one stable finding code; the layer is an attribute, never part of the
-  name, so a code cannot quietly migrate between layers.
+  name, so a code cannot quietly migrate between layers. The shared schema
+  accepts any uppercase `<PREFIX>-<AREA>(-<SUB>)?-<NNN>` identifier (each DSL
+  enforces its own prefix).
+* `severity` — `critical`, `error`, or `warning`.
 * `proves` — one falsifiable sentence. If it cannot be falsified, it is not a rule.
 * `remediation` — what an operator must actually do. A finding whose remediation
   cannot be executed is a specification defect: it turns the gate into permanent
