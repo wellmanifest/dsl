@@ -302,6 +302,38 @@
               }
             }
           }
+        },
+        {
+          "id": "DSL-COVERAGE-003",
+          "severity": "error",
+          "proves": "a layer a language does not declare carries a stated reason instead of silence",
+          "remediation": "Declare the layer with a rule, or add it to audit.missingLayers with the reason it cannot be proven",
+          "checker": "missing_layers",
+          "fixtures": {
+            "accept": {
+              "subject": {
+                "declared": [
+                  "L0",
+                  "L1",
+                  "L2",
+                  "L3",
+                  "L4",
+                  "L5",
+                  "L6"
+                ],
+                "missingLayers": {}
+              }
+            },
+            "reject": {
+              "subject": {
+                "declared": [
+                  "L0",
+                  "L1"
+                ],
+                "missingLayers": {}
+              }
+            }
+          }
         }
       ]
     },

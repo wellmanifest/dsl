@@ -1,0 +1,92 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-034",
+  "summary": "Let a language declare only the layers it can prove",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-034/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/VALIDATION_LAYERS_ADOPTION.md",
+    "schemas/validation-layers.v1.json",
+    "spec/VALIDATION_LAYERS.md",
+    "spec/validation-layers.json",
+    "src/dsl_layer_selftest.py",
+    "src/dsl_layers.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "3eb4e670fc37f9c8da12b070919c8c218a5395ab",
+    "targetBranch": "main",
+    "outcome": "A language declares only the layers it can prove, and every layer it leaves out carries an enforced reason, so adoption no longer needs seven provable layers before it can start.",
+    "nonGoals": [
+      "Change any existing rule or fixture",
+      "Adopt the contract in another repository from here"
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxImplementationFiles": 9,
+      "maxAffectedComponents": 3,
+      "maxPublicInterfaceChanges": 2,
+      "maxRuntimeDependencies": 2
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Relax the layer set to a subset, and replace the silent absence with a stated reason that the registry must carry and the checker must enforce.",
+      "components": [
+        {
+          "name": "layer-contract",
+          "paths": [
+            "src/dsl_layers.py",
+            "schemas/validation-layers.v1.json",
+            "spec/validation-layers.json"
+          ]
+        },
+        {
+          "name": "layer-docs-tests",
+          "paths": [
+            "src/dsl_layer_selftest.py",
+            "spec/VALIDATION_LAYERS.md",
+            "docs/VALIDATION_LAYERS_ADOPTION.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add DSL-COVERAGE-003 and audit.missingLayers; layers become a subset of L0-L6."
+      ],
+      "dataChanges": [
+        "The registry may declare fewer than seven layers, each omitted one with a reason."
+      ],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Restore the seven-layer requirement and drop the reason map; the committed registry declares all seven, so it stays valid either way."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 src/dsl_check.py self-test",
+          "python3 src/dsl_check.py layers --audit"
+        ],
+        "evidence": "SELFTEST PASS including the partial-registry mutations, and a clean audit."
+      }
+    ]
+  }
+}

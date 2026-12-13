@@ -10,19 +10,26 @@
     "schema": {"const": "wellmanifest.dsl/validation-layers/v1"},
     "layers": {
       "type": "array",
-      "minItems": 7,
+      "minItems": 1,
       "maxItems": 7,
       "items": {"$ref": "#/$defs/layer"}
     },
     "audit": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["declaredUnregistered"],
       "properties": {
         "declaredUnregistered": {
           "type": "array",
           "uniqueItems": true,
           "items": {"type": "string", "pattern": "^DSL-[A-Z]+(-[A-Z]+)?-[0-9]{3}$"}
+        },
+        "missingLayers": {
+          "type": "object",
+          "additionalProperties": false,
+          "propertyNames": {"enum": ["L0", "L1", "L2", "L3", "L4", "L5", "L6"]},
+          "patternProperties": {
+            "^L[0-6]$": {"type": "string", "minLength": 12}
+          }
         }
       }
     }

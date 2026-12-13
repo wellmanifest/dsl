@@ -25,10 +25,22 @@ deterministically, and say so:
 | L5 coverage | your vocabulary is finite | every emitted code has a rule; every layer has a rule |
 | L6 authority | your language can be mistaken for a permission | "the check passed" must never mean "run it" |
 
-A layer you cannot prove is not a layer you silently skip: **remove it from the
-registry**, so the absence is a decision instead of an oversight. The registry must
-declare L0–L6 exactly once today; if your language genuinely has fewer, that is a
-schema change, not a local edit.
+A layer you cannot prove is not a layer you silently skip: **declare only the ones
+you can prove, and state a reason for every layer you left out**:
+
+```json
+"audit": {
+  "missingLayers": {
+    "L4": "this language declares no dependency graph, only flat rules",
+    "L6": "the language cannot express an effect, so authority never arises"
+  }
+}
+```
+
+That reason is enforced (`DSL-COVERAGE-003`): a missing layer without one fails the
+registry. Silence is indistinguishable from an oversight, which is why this
+repository learned it the hard way — the first version of the schema demanded all
+seven layers, and the first real adopter had only three provable ones.
 
 ## 2. Write one rule, not a framework
 
