@@ -348,6 +348,10 @@ class DslContractTests(unittest.TestCase):
     def test_profile_contracts(self) -> None:
         self.assertEqual(main(), 0)
 
+    def test_own_manifest_is_current(self) -> None:
+        report, _ = validate_manifest(ROOT / "profiles" / "dsl-manifest.json", ROOT)
+        self.assertFalse(report.failed, report)
+
     def test_dsl_check_selftest(self) -> None:
         self.assertEqual(dsl_check.self_test(), 0)
 

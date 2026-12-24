@@ -1,0 +1,100 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-040",
+  "summary": "Move schema identifiers to wellmanifest.com",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-040/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "examples/manifests/domain-profile.manifest.json",
+    "examples/profiles/invalid/execution-recovery.json",
+    "examples/profiles/valid/execution-recovery.json",
+    "profiles/dsl-manifest.json",
+    "profiles/wellmanifest-profiles.schema.json",
+    "schemas/commands/generate.schema.json",
+    "schemas/commands/patch.schema.json",
+    "schemas/commands/query.schema.json",
+    "schemas/commands/resolve.schema.json",
+    "schemas/commands/validate.schema.json",
+    "schemas/dsl-manifest.schema.json",
+    "schemas/validation-layers.v1.json",
+    "spec/DSL_STANDARD.md",
+    "tests/profile_contract_test.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "780308f50b42f7a618bc415c09005dd049dc8f5d",
+    "targetBranch": "main",
+    "outcome": "Maintained schemas, examples and the specification use wellmanifest.com identifiers, and the profile manifest digests are current.",
+    "nonGoals": [
+      "Change schema rules or versions.",
+      "Publish the schemas on wellmanifest.com.",
+      "Change files managed by new-project or other repositories."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 45,
+    "budgets": {
+      "maxImplementationFiles": 15,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Change the host of all maintained identifiers in one step, so references between them stay consistent. Keep the old identifier where it describes a pinned earlier revision.",
+      "components": [
+        {
+          "name": "schema-identifiers",
+          "paths": [
+            "examples/**",
+            "profiles/**",
+            "schemas/**",
+            "spec/**",
+            "tests/**"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Host name of existing schema identifiers"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 tests/profile_contract_test.py",
+          "python3 src/dsl_check.py validate --root ."
+        ],
+        "evidence": "Profiles, fixtures and digests are consistent."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "./project/governance-check.sh"
+        ],
+        "evidence": "Local gate."
+      }
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://wellmanifest.dev/schemas/dsl-manifest/v1",
+  "$schema": "https://wellmanifest.com/schemas/dsl-manifest/v1",
   "schema": "wellmanifest.dsl/manifest/v1",
   "id": "wellmanifest.dsl.profiles",
   "name": "Wellmanifest reusable DSL profiles",
@@ -44,42 +44,42 @@
     {
       "path": "profiles/wellmanifest-profiles.schema.json",
       "role": "normative-source",
-      "digest": "sha256:b607058a8dd2b762002db812472b9e227e520d9820d2d52f89ce586791b9a819"
+      "digest": "sha256:3b165c935fdcd974567162c80f5758110ec145d6c4ba5bbc568eb4f14e03e41e"
     },
     {
       "path": "schemas/dsl-manifest.schema.json",
       "role": "schema",
-      "digest": "sha256:d128a2cab0459fab91788a062875242dc5cfd62fd9f37cab49c8adb42b28901d"
+      "digest": "sha256:e64b59c27c6ae20b7a889b03a33eddaab80c29d93492ac838bd6e06e6a74cf15"
     },
     {
       "path": "schemas/commands/validate.schema.json",
       "role": "schema",
-      "digest": "sha256:51d7022d1bafcf3256838cd11c97bef8ce443962b7b138fcdd5949669b6e49bf"
+      "digest": "sha256:faae7a9a41e77a9127ecfb0866e281fdf29f29b5dee13e8a551694c756ca010e"
     },
     {
       "path": "schemas/commands/generate.schema.json",
       "role": "schema",
-      "digest": "sha256:68c1f8fca66bd16c50eb92e708f6c4003c2c1732e16a225b7b0b870567b3d673"
+      "digest": "sha256:7ed9707402bdf95b173072d117925d4aa7e465dac2b65843341e7c322fb0499e"
     },
     {
       "path": "schemas/commands/patch.schema.json",
       "role": "schema",
-      "digest": "sha256:32a88614cf5861506ae87f00c8eb4286bc4f8285be43ffa61436982036c0097a"
+      "digest": "sha256:a4e3362be0edaac1ee3cc9260695a2a20bda7230653c8dec17b271dc60b75f56"
     },
     {
       "path": "schemas/commands/query.schema.json",
       "role": "schema",
-      "digest": "sha256:812c755a92e6b4a945dcc1d63bf2d5967acae09577f2945925f7432cdf72165c"
+      "digest": "sha256:e98cc21da5bf5d0fdb9b20cf04c9085f78110d27ed02468815b1e05f12d7a854"
     },
     {
       "path": "schemas/commands/resolve.schema.json",
       "role": "schema",
-      "digest": "sha256:f1e68cba469cafb7d3299bb2300b6d7ce4ca028bfec216eac3ba64af67d554b4"
+      "digest": "sha256:4b4e6f3d1fa2e8be28e8f8eb9282c523fdc626bcb84921439d295b7543081442"
     },
     {
       "path": "spec/DSL_STANDARD.md",
       "role": "documentation",
-      "digest": "sha256:ed53c9229321226aef867567f1a14c656a3c1bb0fc1f993ea4397e183c38acd6"
+      "digest": "sha256:0ff595496b4a8dcc932fca89a3e499187ba4ac31592904f411776f3a6ac1529d"
     },
     {
       "path": "docs/GRAMMAR_TOOLCHAINS.md",
@@ -94,22 +94,22 @@
     {
       "path": "examples/profiles/valid/execution-recovery.json",
       "role": "example",
-      "digest": "sha256:dbc8cc45386bcc1e6780ae9e134dd50316f84463bc471d3c0ed7991c036669f9"
+      "digest": "sha256:bece2a89969f48f9a342cdf95817adb1858fac11fd410f09b9f1e94755eccbd2"
     },
     {
       "path": "examples/profiles/invalid/execution-recovery.json",
       "role": "example",
-      "digest": "sha256:4e56637a34d8af87355c922660247309c85f583c02cfdc61bdbc060f2bb8a002"
+      "digest": "sha256:934771806c404c2dc383b5d1d43b36046bfcb5b13e550e16e05ed303ea74e322"
     },
     {
       "path": "tests/profile_contract_test.py",
       "role": "parser-contract",
-      "digest": "sha256:277cfed2bf81a66ea5cd2542f112981f71c8f9931bb79afa56634705419ad294"
+      "digest": "sha256:962a26541b315a6bb4158916347e916c4aee57a3be909d727999b491a2473a5e"
     },
     {
       "path": "src/dsl_check.py",
       "role": "parser-contract",
-      "digest": "sha256:0b58e59d73367b524dbdbd35c973a21583d3ba8edd4647f799e434d72bdd09fa"
+      "digest": "sha256:ad4f3736a364a63686bd938cc0edebacbf4b929dc8f8fd96bcf2c92683cfb6fa"
     },
     {
       "path": "src/dsl_findings.py",
@@ -144,7 +144,7 @@
     {
       "path": "src/dsl_selftest.py",
       "role": "parser-contract",
-      "digest": "sha256:7550655fed3474acedda8d52ba6de3b7d188baff9237e52bacee8a6f015a4bc7"
+      "digest": "sha256:e40a8bf56c89a32876c79251c7b5b7166e1d3a6d591475cfd0a9d87eba53ab4d"
     },
     {
       "path": "tests/test_dsl_hardening.py",
@@ -155,7 +155,7 @@
   "namespaces": [
     {
       "prefix": "wellmanifest",
-      "uri": "https://wellmanifest.dev/"
+      "uri": "https://wellmanifest.com/"
     }
   ],
   "projections": [],
@@ -272,7 +272,7 @@
         "revision": "769183ca27593af1d166acee11bc9e37decf9870",
         "contracts": [
           {
-            "ref": "schema://wellmanifest.dev/new-project/governance/v2",
+            "ref": "schema://wellmanifest.com/new-project/governance/v2",
             "digest": "sha256:40b63b86b4503fe0c3801c93b315ec4c400795ea59b49834a4797787f01857c2"
           }
         ]
