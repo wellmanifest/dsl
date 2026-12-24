@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://wellmanifest.dev/schemas/dsl/profiles/v1",
+  "$id": "https://wellmanifest.com/schemas/dsl/profiles/v1",
   "title": "Wellmanifest reusable typed document profiles v1",
   "description": "Closed data contracts for source, intent/evidence, query/result, observation, operation, authority, verification and LLM exchange boundaries. Validity never grants execution authority.",
   "oneOf": [

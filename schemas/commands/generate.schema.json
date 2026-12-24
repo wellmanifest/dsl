@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://wellmanifest.dev/schemas/dsl-commands/generate",
+  "$id": "https://wellmanifest.com/schemas/dsl-commands/generate",
   "title": "DSL command: GENERATE",
   "description": "Shared core schema for the GENERATE command. Generates output from text input.",
   "type": "object",

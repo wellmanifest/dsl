@@ -432,7 +432,7 @@ bytes and declares the required vocabulary and finding policy:
 
 ```json
 {
-  "$schema": "https://wellmanifest.dev/schemas/dsl-manifest/v1",
+  "$schema": "https://wellmanifest.com/schemas/dsl-manifest/v1",
   "schema": "wellmanifest.dsl/manifest/v1",
   "id": "wellmanifest.new-project.contributing",
   "name": "new-project CONTRIBUTING Policy/Procedure DSL",

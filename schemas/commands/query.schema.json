@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://wellmanifest.dev/schemas/dsl-commands/query",
+  "$id": "https://wellmanifest.com/schemas/dsl-commands/query",
   "title": "DSL command: QUERY",
   "description": "Shared core schema for the QUERY command. Queries a target and returns results.",
   "type": "object",

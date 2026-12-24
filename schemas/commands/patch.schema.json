@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://wellmanifest.dev/schemas/dsl-commands/patch",
+  "$id": "https://wellmanifest.com/schemas/dsl-commands/patch",
   "title": "DSL command: PATCH",
   "description": "Shared core schema for the PATCH command. Applies a patch from a file to a target.",
   "type": "object",
