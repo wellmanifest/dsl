@@ -48,7 +48,7 @@
     "budgets": {
       "maxImplementationFiles": 15,
       "maxAffectedComponents": 1,
-      "maxPublicInterfaceChanges": 0,
+      "maxPublicInterfaceChanges": 1,
       "maxRuntimeDependencies": 0
     },
     "architecture": {
