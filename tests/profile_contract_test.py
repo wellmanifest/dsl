@@ -3,8 +3,15 @@
 
 from __future__ import annotations
 
+import copy
+import hashlib
 import importlib
+import json
+import os
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 from collections import defaultdict
 from datetime import datetime
@@ -19,12 +26,35 @@ if SRC_DIR not in sys.path:
     sys.path.insert(0, SRC_DIR)
 dsl_check = importlib.import_module("dsl_check")
 strict_json_loads = importlib.import_module("dsl_primitives").strict_json_loads
+validate_manifest = importlib.import_module("dsl_manifest").validate_manifest
 
 SCHEMA_PATH = ROOT / "profiles" / "wellmanifest-profiles.schema.json"
 VALID_FIXTURES = ROOT / "examples" / "profiles" / "valid" / "execution-recovery.json"
 INVALID_FIXTURES = (
     ROOT / "examples" / "profiles" / "invalid" / "execution-recovery.json"
 )
+
+MANIFEST_SCHEMA_PATH = ROOT / "schemas" / "dsl-manifest.schema.json"
+MANIFEST_FIXTURES = ROOT / "examples" / "manifests"
+
+# Runs one function of a pinned downstream validator against the current directory.
+DOWNSTREAM_RUNNER = """
+import importlib.util, json, pathlib, sys
+source, function = sys.argv[1:]
+spec = importlib.util.spec_from_file_location("downstream", source)
+module = importlib.util.module_from_spec(spec)
+sys.modules["downstream"] = module
+spec.loader.exec_module(module)
+root = pathlib.Path.cwd()
+if function == "_check_dsl_manifest":
+    module.ROOT, module.MANIFEST = root, root / "dsl-manifest.json"
+    module._check_dsl_manifest()
+else:
+    document = json.loads((root / "dsl-manifest.json").read_text(encoding="utf-8"))
+    findings = getattr(module, function)(document)
+    print(*findings, sep="\\n")
+    raise SystemExit(1 if findings else 0)
+"""
 
 
 def load(path: Path) -> Any:
@@ -207,6 +237,113 @@ def main() -> int:
     return 0
 
 
+def write_domain_profile(root: Path, manifest: dict[str, Any]) -> Path:
+    """Lay the fixture out as an adopting repository would."""
+    shutil.copyfile(
+        MANIFEST_FIXTURES / "domain-profile.source.json", root / "profile.json"
+    )
+    target = root / "dsl-manifest.json"
+    target.write_text(json.dumps(manifest), encoding="utf-8")
+    return target
+
+
+def own_validators_accept(manifest: dict[str, Any]) -> tuple[bool, bool]:
+    """Return the verdicts of the reference validator and of the JSON Schema."""
+    with tempfile.TemporaryDirectory(prefix="dsl-domain-profile-") as temporary:
+        root = Path(temporary)
+        report, _ = validate_manifest(write_domain_profile(root, manifest), root)
+    schema = Draft202012Validator(load(MANIFEST_SCHEMA_PATH))
+    return not report.failed, schema.is_valid(manifest)
+
+
+def pinned_source(entry: dict[str, str]) -> bytes | None:
+    """Read a downstream validator at its pin, or None without a local copy."""
+    name = entry["repository"].split("/")[1]
+    for parent in ROOT.parents:
+        checkout = parent / name
+        if (checkout / ".git").exists():
+            result = subprocess.run(
+                ["git", "show", f"{entry['revision']}:{entry['path']}"],
+                cwd=checkout,
+                capture_output=True,
+                check=False,
+            )
+            return result.stdout if result.returncode == 0 else None
+    return None
+
+
+def run_downstream(
+    entry: dict[str, str], source: bytes, manifest: dict[str, Any]
+) -> subprocess.CompletedProcess[str]:
+    with tempfile.TemporaryDirectory(prefix="dsl-downstream-") as temporary:
+        home = Path(temporary)
+        schemas = home / "github" / "wellmanifest" / "dsl" / "schemas"
+        schemas.mkdir(parents=True)
+        shutil.copy(MANIFEST_SCHEMA_PATH, schemas)
+        validator = home / "validator.py"
+        validator.write_bytes(source)
+        project = home / "project"
+        project.mkdir()
+        write_domain_profile(project, manifest)
+        return subprocess.run(
+            [sys.executable, "-B", "-c", DOWNSTREAM_RUNNER, str(validator)]
+            + [entry["function"]],
+            cwd=project,
+            env={**os.environ, "HOME": str(home)},
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+
+
+class DomainProfileManifestTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.manifest = load(MANIFEST_FIXTURES / "domain-profile.manifest.json")
+
+    def test_reference_validator_and_schema_accept_the_fixture(self) -> None:
+        self.assertEqual(own_validators_accept(self.manifest), (True, True))
+
+    def test_the_declaration_cannot_carry_authority(self) -> None:
+        cases: dict[str, tuple[tuple[str, ...], Any]] = {
+            "unknown grant": (("grants",), ["deploy"]),
+            "effects without an authority schema": (
+                ("semantics", "effectModel"),
+                "controlled-effects",
+            ),
+            "model authority": (("llm", "modelAuthority"), "approve"),
+        }
+        for name, (path, value) in cases.items():
+            with self.subTest(name):
+                changed = copy.deepcopy(self.manifest)
+                target = changed
+                for key in path[:-1]:
+                    target = target[key]
+                target[path[-1]] = value
+                self.assertEqual(own_validators_accept(changed), (False, False))
+
+    def test_pinned_downstream_validators_accept_the_fixture(self) -> None:
+        broken = copy.deepcopy(self.manifest)
+        broken["artifacts"][0]["digest"] = "sha256:" + "0" * 64
+        broken["standardsLock"]["entries"][0]["revision"] = "main"
+        for entry in load(MANIFEST_FIXTURES / "downstream-validators.json")[
+            "validators"
+        ]:
+            with self.subTest(entry["repository"]):
+                source = pinned_source(entry)
+                if source is None:
+                    self.skipTest(f"no local copy of {entry['repository']} at its pin")
+                digest = "sha256:" + hashlib.sha256(source).hexdigest()
+                self.assertEqual(digest, entry["digest"])
+                accepted = run_downstream(entry, source, self.manifest)
+                self.assertEqual(
+                    accepted.returncode, 0, accepted.stdout + accepted.stderr
+                )
+                self.assertNotIn("pominięto", accepted.stdout)
+                refused = run_downstream(entry, source, broken)
+                self.assertEqual(refused.returncode, 1, refused.stdout + refused.stderr)
+
+
 class DslContractTests(unittest.TestCase):
     def test_profile_contracts(self) -> None:
         self.assertEqual(main(), 0)
@@ -220,4 +357,4 @@ class DslContractTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    unittest.main()

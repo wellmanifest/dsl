@@ -1,0 +1,6 @@
+{
+  "schema": "example.domain-profile/v1",
+  "rules": [
+    {"id": "EXAMPLE-001", "statement": "A reading names its unit.", "grantsAuthority": false}
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-039",
+  "summary": "Shared domain profile manifest fixture for pinned validators (DSL-02)",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-039/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/DOMAIN_PROFILE_MANIFEST.md",
+    "examples/manifests/**",
+    "tests/profile_contract_test.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "9392dcaf272934dc55bffef72e409c6d1a639873",
+    "targetBranch": "main",
+    "outcome": "One domain profile manifest is accepted by the reference validator, the schema and two pinned downstream validators.",
+    "nonGoals": [
+      "Correct the manifests of other repositories.",
+      "Refresh profiles/dsl-manifest.json, whose path is reserved by ticket-036.",
+      "Run downstream validators in CI."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 45,
+    "budgets": {
+      "maxImplementationFiles": 5,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Reuse the existing manifest contract. Pin downstream validators by revision and digest and read them from neighbouring checkouts instead of copying them.",
+      "components": [
+        {
+          "name": "manifest-fixture",
+          "paths": [
+            "examples/**",
+            "tests/**",
+            "docs/**"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 tests/profile_contract_test.py"
+        ],
+        "evidence": "The fixture passes each validator and altered copies are refused."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "./project/governance-check.sh"
+        ],
+        "evidence": "Local gate."
+      }
+    ]
+  }
+}

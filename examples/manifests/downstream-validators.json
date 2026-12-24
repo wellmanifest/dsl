@@ -1,0 +1,18 @@
+{
+  "validators": [
+    {
+      "repository": "wellmanifest/ssot",
+      "revision": "ef7a69e8a89b63b1e7c037a525d1a1a2e8f41e9e",
+      "path": "src/ssot.py",
+      "digest": "sha256:63e15481fb0f1121b89068503b27589db42ffe772048afb9edfabc29e8cf3bd9",
+      "function": "validate_standards_lock"
+    },
+    {
+      "repository": "wellmanifest/pcb",
+      "revision": "c98a2cd8cce864c8bff508e9adfe11416f8e7ae2",
+      "path": "scripts/validate.py",
+      "digest": "sha256:43bb4116d0140f1608e1a1ec3113f7214ebd45cf88d7b8544855b4bb7797e333",
+      "function": "_check_dsl_manifest"
+    }
+  ]
+}
