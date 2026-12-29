@@ -20,5 +20,60 @@
   "stacks": [],
   "dependsOn": [],
   "conflictsWith": [],
-  "integrationTicket": null
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "da8f6248f9773225f0738430b20884a512eb2898",
+    "targetBranch": "main",
+    "outcome": "Publish versioned, host-path-free criterion evidence docs/evidence/PR-57.json for wellmanifest/dsl/dsl-01#primary:e339151944be728b referencing independently verified PR #57 and pinned README.md SHA-256 digest, without modifying manifest-pinned test files or granting acceptance/execution authority.",
+    "nonGoals": [
+      "Modifying src/*, schemas/*, examples/*, profiles/*, or manifest-pinned test files.",
+      "Binding #r65-residual, #r65-native-registry-owner, or #r65-contact-front-oql, or granting acceptance_granted / execution_authority."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 15,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Store strict JSON evidence matching wellmanifest.urg/criterion-evidence-record/v1alpha1 at docs/evidence/PR-57.json without self-referential evidence_sha256; keep tests/profile_contract_test.py untouched to preserve its pin in profiles/dsl-manifest.json.",
+      "components": [
+        {
+          "name": "dsl-01-evidence",
+          "paths": [
+            "docs/evidence/PR-57.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -q"
+        ],
+        "evidence": "docs/evidence/PR-57.json"
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "docs/evidence/PR-57.json"
+      }
+    ]
+  }
 }
