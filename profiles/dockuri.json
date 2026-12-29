@@ -24,7 +24,64 @@
         }
       },
       "outputSchema": {
-        "type": "array"
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["findings", "failed"],
+              "properties": {
+                "findings": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["code", "message", "path", "severity"],
+                    "properties": {
+                      "code": {"type": "string"},
+                      "message": {"type": "string"},
+                      "path": {"type": "string"},
+                      "severity": {"type": "string", "enum": ["error", "warning", "info", "critical"]}
+                    }
+                  }
+                },
+                "failed": {"type": "boolean"}
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["path", "document", "owned_paths", "artifacts", "documentation", "finding_policy"],
+              "properties": {
+                "path": {"type": "string"},
+                "document": {
+                  "type": "object",
+                  "additionalProperties": {"type": ["string", "number", "boolean", "array", "object", "null"]}
+                },
+                "owned_paths": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                },
+                "artifacts": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                },
+                "documentation": {
+                  "type": "object",
+                  "additionalProperties": {"type": ["string", "number", "boolean", "array", "object", "null"]}
+                },
+                "finding_policy": {
+                  "type": "object",
+                  "additionalProperties": {"type": ["string", "number", "boolean", "array", "object", "null"]}
+                }
+              }
+            },
+            {"type": "null"}
+          ]
+        }
       }
     },
     {
@@ -44,7 +101,8 @@
         }
       },
       "outputSchema": {
-        "type": "array"
+        "type": "array",
+        "items": {"type": "string"}
       }
     },
     {
@@ -86,7 +144,65 @@
         }
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["schema", "layers"],
+        "properties": {
+          "schema": {"type": "string", "const": "wellmanifest.dsl/validation-layers/v1"},
+          "layers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "order", "proves", "rules"],
+              "properties": {
+                "id": {"type": "string"},
+                "order": {"type": "integer"},
+                "proves": {"type": "string"},
+                "rules": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id", "severity", "proves", "remediation", "checker", "fixtures"],
+                    "properties": {
+                      "id": {"type": "string"},
+                      "severity": {"type": "string"},
+                      "proves": {"type": "string"},
+                      "remediation": {"type": "string"},
+                      "checker": {"type": "string"},
+                      "fixtures": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["accept", "reject"],
+                        "properties": {
+                          "accept": {
+                            "type": "object",
+                            "additionalProperties": {"type": ["string", "number", "boolean", "array", "object", "null"]}
+                          },
+                          "reject": {
+                            "type": "object",
+                            "additionalProperties": {"type": ["string", "number", "boolean", "array", "object", "null"]}
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "audit": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "declaredUnregistered": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          }
+        }
       }
     },
     {
@@ -107,7 +223,26 @@
         }
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["findings", "failed"],
+        "properties": {
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["code", "message", "path", "severity"],
+              "properties": {
+                "code": {"type": "string"},
+                "message": {"type": "string"},
+                "path": {"type": "string"},
+                "severity": {"type": "string", "enum": ["error", "warning", "info", "critical"]}
+              }
+            }
+          },
+          "failed": {"type": "boolean"}
+        }
       }
     },
     {
@@ -127,7 +262,26 @@
         }
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["findings", "failed"],
+        "properties": {
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["code", "message", "path", "severity"],
+              "properties": {
+                "code": {"type": "string"},
+                "message": {"type": "string"},
+                "path": {"type": "string"},
+                "severity": {"type": "string", "enum": ["error", "warning", "info", "critical"]}
+              }
+            }
+          },
+          "failed": {"type": "boolean"}
+        }
       }
     },
     {

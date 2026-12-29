@@ -44,6 +44,46 @@ def _load_strict(path: Path) -> dict:
 
 
 class DslDockuriManifestTests(unittest.TestCase):
+    def _assert_closed_schema(self, schema: object, path: str) -> None:
+        self.assertIsInstance(schema, dict, f"{path}: schema must be an object")
+        assert isinstance(schema, dict)
+        if "anyOf" in schema:
+            branches = schema["anyOf"]
+            self.assertIsInstance(branches, list, f"{path}.anyOf must be a list")
+            self.assertTrue(branches, f"{path}.anyOf must be non-empty")
+            for idx, branch in enumerate(branches):
+                self._assert_closed_schema(branch, f"{path}.anyOf[{idx}]")
+            return
+        if "oneOf" in schema:
+            branches = schema["oneOf"]
+            self.assertIsInstance(branches, list, f"{path}.oneOf must be a list")
+            self.assertTrue(branches, f"{path}.oneOf must be non-empty")
+            for idx, branch in enumerate(branches):
+                self._assert_closed_schema(branch, f"{path}.oneOf[{idx}]")
+            return
+
+        stype = schema.get("type")
+        if stype == "object":
+            additional = schema.get("additionalProperties")
+            self.assertIsNot(additional, True, f"{path}: additionalProperties=true is open")
+            props = schema.get("properties")
+            if isinstance(props, dict) and props:
+                for key, sub in props.items():
+                    self._assert_closed_schema(sub, f"{path}.properties.{key}")
+            else:
+                self.assertTrue(
+                    additional is False or (isinstance(additional, dict) and bool(additional)),
+                    f"{path}: object schema must declare closed properties or typed additionalProperties",
+                )
+            if isinstance(additional, dict):
+                self.assertTrue(additional, f"{path}: empty additionalProperties object is open")
+        elif stype == "array":
+            items = schema.get("items")
+            self.assertIsInstance(items, dict, f"{path}: array schema requires items object")
+            self._assert_closed_schema(items, f"{path}.items")
+        else:
+            self.assertIsNotNone(stype, f"{path}: schema must declare type or anyOf/oneOf")
+
     def test_manifest_is_closed_read_only_and_secret_free(self) -> None:
         raw_text = MANIFEST_PATH.read_text(encoding="utf-8")
         self.assertIsNone(SECRET_PATTERN.search(raw_text))
@@ -69,11 +109,13 @@ class DslDockuriManifestTests(unittest.TestCase):
             self.assertTrue(set(op["effects"]).issubset({"pure", "read"}))
             self.assertEqual(op["inputSchema"]["type"], "object")
             self.assertIs(op["inputSchema"]["additionalProperties"], False)
+            self._assert_closed_schema(op["outputSchema"], f"{op['id']}.outputSchema")
 
     def test_all_seven_runtime_refs_resolve_match_signatures_and_invoke(self) -> None:
         if str(SRC_DIR) not in sys.path:
             sys.path.insert(0, str(SRC_DIR))
         manifest = _load_strict(MANIFEST_PATH)
+        ops_by_id = {op["id"]: op for op in manifest["operations"]}
         resolved: dict[str, object] = {}
         for op in manifest["operations"]:
             rel_path, symbol = op["runtimeRef"].split(":", 1)
@@ -91,25 +133,64 @@ class DslDockuriManifestTests(unittest.TestCase):
             self.assertTrue(declared.issubset(params))
             resolved[op["id"]] = target
 
-        # 7/7 live read-only/synthetic invocations
+        # 7/7 live read-only/synthetic invocations and closed outputSchema shape parity
         manifests = resolved["discover_manifests"](ROOT)
         self.assertTrue(manifests)
+        self.assertTrue(all(isinstance(item, Path) for item in manifests))
 
         reg = resolved["load_registry"](ROOT)
-        self.assertIn("layers", reg)
+        reg_schema = ops_by_id["load_registry"]["outputSchema"]
+        self.assertEqual(reg["schema"], reg_schema["properties"]["schema"]["const"])
+        self.assertTrue(set(reg_schema["required"]).issubset(reg))
+        self.assertTrue(set(reg).issubset(reg_schema["properties"]))
+        layer_req = set(reg_schema["properties"]["layers"]["items"]["required"])
+        layer_props = set(reg_schema["properties"]["layers"]["items"]["properties"])
+        rule_req = set(
+            reg_schema["properties"]["layers"]["items"]["properties"]["rules"]["items"]["required"]
+        )
+        rule_props = set(
+            reg_schema["properties"]["layers"]["items"]["properties"]["rules"]["items"]["properties"]
+        )
+        for layer in reg["layers"]:
+            self.assertTrue(layer_req.issubset(layer))
+            self.assertTrue(set(layer).issubset(layer_props))
+            for rule in layer["rules"]:
+                self.assertTrue(rule_req.issubset(rule))
+                self.assertTrue(set(rule).issubset(rule_props))
+                self.assertEqual(set(rule["fixtures"]), {"accept", "reject"})
 
+        report_props = set(ops_by_id["validate_registry"]["outputSchema"]["properties"])
         reg_report = resolved["validate_registry"](ROOT, reg)
         self.assertEqual(reg_report.findings, [])
+        self.assertFalse(reg_report.failed)
+        self.assertEqual(report_props, {"findings", "failed"})
 
         layer_report = resolved["check_layers"](ROOT)
         self.assertEqual(layer_report.findings, [])
+        self.assertFalse(layer_report.failed)
+
+        # Verify Finding shape against closed Finding schema on a failing registry check
+        bad_report = resolved["validate_registry"](ROOT, {})
+        self.assertTrue(bad_report.failed)
+        self.assertTrue(bad_report.findings)
+        finding_schema = ops_by_id["validate_registry"]["outputSchema"]["properties"]["findings"]["items"]
+        severities = set(finding_schema["properties"]["severity"]["enum"])
+        for finding in bad_report.findings:
+            self.assertIsInstance(finding.code, str)
+            self.assertIsInstance(finding.message, str)
+            self.assertIsInstance(finding.path, str)
+            self.assertIn(finding.severity, severities)
 
         self.assertIs(resolved["is_dsl_sensitive"](ROOT, "README.md", []), False)
         self.assertEqual(resolved["required_publication_tier"]({}), "basic")
 
         vm_report, vm_obj = resolved["validate_manifest"](manifests[0], ROOT)
         self.assertEqual(vm_report.findings, [])
+        self.assertFalse(vm_report.failed)
         self.assertIsNotNone(vm_obj)
+        vm_schema = ops_by_id["validate_manifest"]["outputSchema"]["items"]["anyOf"][1]
+        for field in vm_schema["required"]:
+            self.assertTrue(hasattr(vm_obj, field), f"missing ValidatedManifest.{field}")
 
 
 if __name__ == "__main__":
