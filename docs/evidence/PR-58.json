@@ -8,7 +8,7 @@
   "merge_commit": "780308f50b42f7a618bc415c09005dd049dc8f5d",
   "review_id": "PRR_kwDOTzKVVs8AAAABgxlpRQ",
   "fixture_files": {
-    "examples/manifests/domain-profile.manifest.json": "4dbcb0de67d3997fee85833f6ac9fac92512202f90f5c4ae6714f9f4a98aef9f",
+    "examples/manifests/domain-profile.manifest.json": "5a9b11b67f6d56109fc3d1321db9b12c83dc7be652285465d581587769fd5052",
     "examples/manifests/domain-profile.source.json": "0ca28be2571509017907ff61181545ef45941c67c2f68abe4792645ffab2f50e",
     "examples/manifests/downstream-validators.json": "db237bf0c28b79a01aaa4383f7ec5195614a73a728fa173abb0ea0f0a590a542"
   },

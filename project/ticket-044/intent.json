@@ -1,0 +1,89 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-044",
+  "summary": "Pin DSL-02 manifest digest to source merge",
+  "workstream": "integration",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-044/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/evidence/PR-58.json",
+    "tests/test_pr58_evidence.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "ffb55338f6670ce46d93b008685fd202a0690e32",
+    "targetBranch": "main",
+    "outcome": "Pin DSL-02 manifest digest to source merge and keep execution and acceptance disabled.",
+    "nonGoals": [
+      "Changing runtime behavior or granting authority.",
+      "Changing other tickets or the Atlas task register."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Read exact fixture blobs at the reviewed merge commit from local Git history. Check the historical SHA-256 separately from later working files. Keep the existing evidence schema.",
+      "components": [
+        {
+          "name": "criterion-evidence",
+          "paths": [
+            "docs/evidence/PR-58.json",
+            "tests/test_pr58_evidence.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the evidence and regression tests together in a reviewed change."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m unittest discover -s tests -p '*.py' -v"
+        ],
+        "evidence": "All fixture digests match the pinned commit."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m unittest discover -s tests -p '*.py' -v"
+        ],
+        "evidence": "Regression checks retain the evidence identity and HOLD state."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "./project/governance-check.sh",
+          "wellman check"
+        ],
+        "evidence": "The managed checks report zero errors."
+      }
+    ]
+  }
+}
