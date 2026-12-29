@@ -1,0 +1,154 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "wellmanifest-dsl",
+  "repository": "https://github.com/wellmanifest/dsl",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "validate_manifest",
+      "name": "validate_manifest",
+      "uri": "proc://wellmanifest-dsl/manifest/validate/v1",
+      "desc": "Validate a Wellmanifest DSL manifest file read-only against repository rules.",
+      "effects": ["read"],
+      "runtimeRef": "src/dsl_manifest.py:validate_manifest",
+      "tags": ["dsl", "dsl-02", "manifest"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["manifest_path", "root"],
+        "properties": {
+          "manifest_path": {"type": "string"},
+          "root": {"type": "string"},
+          "digest_changes": {"type": ["object", "null"]}
+        }
+      },
+      "outputSchema": {
+        "type": "array"
+      }
+    },
+    {
+      "id": "discover_manifests",
+      "name": "discover_manifests",
+      "uri": "proc://wellmanifest-dsl/manifest/discover/v1",
+      "desc": "Discover DSL manifest files under a repository root without mutating files.",
+      "effects": ["read"],
+      "runtimeRef": "src/dsl_manifest.py:discover_manifests",
+      "tags": ["dsl", "dsl-02", "discover"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["root"],
+        "properties": {
+          "root": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "array"
+      }
+    },
+    {
+      "id": "is_dsl_sensitive",
+      "name": "is_dsl_sensitive",
+      "uri": "proc://wellmanifest-dsl/manifest/is-sensitive/v1",
+      "desc": "Classify whether a repository-relative path touches DSL-sensitive ownership boundaries.",
+      "effects": ["pure"],
+      "runtimeRef": "src/dsl_manifest.py:is_dsl_sensitive",
+      "tags": ["dsl", "dsl-02", "policy"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["root", "path", "manifests"],
+        "properties": {
+          "root": {"type": "string"},
+          "path": {"type": "string"},
+          "manifests": {"type": "array"}
+        }
+      },
+      "outputSchema": {
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "load_registry",
+      "name": "load_registry",
+      "uri": "proc://wellmanifest-dsl/layers/load-registry/v1",
+      "desc": "Load the DSL validation-layers registry read-only from disk.",
+      "effects": ["read"],
+      "runtimeRef": "src/dsl_layers.py:load_registry",
+      "tags": ["dsl", "layers", "registry"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["root"],
+        "properties": {
+          "root": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "validate_registry",
+      "name": "validate_registry",
+      "uri": "proc://wellmanifest-dsl/layers/validate-registry/v1",
+      "desc": "Validate a DSL validation-layers registry structure read-only.",
+      "effects": ["read"],
+      "runtimeRef": "src/dsl_layers.py:validate_registry",
+      "tags": ["dsl", "layers", "validate"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["root", "registry"],
+        "properties": {
+          "root": {"type": "string"},
+          "registry": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "check_layers",
+      "name": "check_layers",
+      "uri": "proc://wellmanifest-dsl/layers/check/v1",
+      "desc": "Run read-only DSL validation-layers checks against a repository root.",
+      "effects": ["read"],
+      "runtimeRef": "src/dsl_layers.py:check_layers",
+      "tags": ["dsl", "layers", "check"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["root"],
+        "properties": {
+          "root": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "required_publication_tier",
+      "name": "required_publication_tier",
+      "uri": "proc://wellmanifest-dsl/policy/required-publication-tier/v1",
+      "desc": "Compute the required publication tier for a DSL manifest without granting authority.",
+      "effects": ["pure"],
+      "runtimeRef": "src/dsl_policy.py:required_publication_tier",
+      "tags": ["dsl", "policy", "tier"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["manifest"],
+        "properties": {
+          "manifest": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "string"
+      }
+    }
+  ]
+}

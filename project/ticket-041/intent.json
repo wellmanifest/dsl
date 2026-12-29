@@ -1,0 +1,92 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-041",
+  "summary": "Add read-only DockURI catalog manifest and synthetic invocation tests for wellmanifest/dsl",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-041/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "profiles/dockuri.json",
+    "tests/test_dockuri_manifest.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "c9b44856168e80a0738342d0551c0f2ff64012c2",
+    "targetBranch": "main",
+    "outcome": "Read-only DockURI catalog manifest profiles/dockuri.json declaring 7 pure/read-only wellmanifest/dsl operations and zero-skip tests/test_dockuri_manifest.py verifying structure and 7/7 live read-only invocations.",
+    "nonGoals": [
+      "Catalog declaration and read-only tests only; no execution authority or auto-import.",
+      "Do not modify existing DSL compiler, layer checker, or policy source files."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 25,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add profiles/dockuri.json and tests/test_dockuri_manifest.py without modifying existing modules.",
+      "components": [
+        {
+          "name": "dsl-dockuri-catalog",
+          "paths": [
+            "profiles/dockuri.json",
+            "tests/test_dockuri_manifest.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 -m json.tool profiles/dockuri.json >/dev/null"
+        ],
+        "evidence": "profiles/dockuri.json parses cleanly as strict JSON."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "ruff format --check tests/test_dockuri_manifest.py",
+          "ruff check tests/test_dockuri_manifest.py",
+          "PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s tests -p '*test*.py' -v"
+        ],
+        "evidence": "All tests pass with zero skips and 7/7 live invocations."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 python3 -B src/dsl_check.py self-test",
+          "PYTHONDONTWRITEBYTECODE=1 python3 -B src/dsl_check.py layers --audit",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "Self-test, layers audit, and governance gate report PASS."
+      }
+    ]
+  }
+}
