@@ -1,0 +1,80 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-042",
+  "summary": "Publish versioned criterion evidence PR-58.json for DSL-02",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P0",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-042/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/evidence/PR-58.json",
+    "tests/profile_contract_test.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "0cfe8bcac4ecb7ea733f8e9b26e0b9600c9a7682",
+    "targetBranch": "main",
+    "outcome": "Publish versioned, host-path-free criterion evidence docs/evidence/PR-58.json for wellmanifest/dsl/dsl-02#primary:f79ef5ac1b09de14 referencing independently verified PR #58 and pinned domain profile fixture SHA-256 digests, without modifying manifest-pinned test files or granting acceptance/execution authority.",
+    "nonGoals": [
+      "Modifying src/*, schemas/*, examples/*, profiles/*, or manifest-pinned test files.",
+      "Closing any other Atlas criterion or granting acceptance_granted / execution_authority."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 15,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Store strict JSON evidence matching wellmanifest.urg/criterion-evidence-record/v1alpha1 at docs/evidence/PR-58.json without self-referential evidence_sha256; keep tests/profile_contract_test.py untouched to preserve its pin in profiles/dsl-manifest.json.",
+      "components": [
+        {
+          "name": "dsl-02-evidence",
+          "paths": [
+            "docs/evidence/PR-58.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p '*test*.py' -q"
+        ],
+        "evidence": "docs/evidence/PR-58.json"
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "docs/evidence/PR-58.json"
+      }
+    ]
+  }
+}
